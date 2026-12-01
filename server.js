@@ -9,7 +9,9 @@ const HOME_PAGE_DELAY_SECONDS = 8;
 const wait = (seconds) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
 
 const server = createServer(async (request, response) => {
-  if (request.url !== "/") {
+  // Only the path decides the page: a query string (?ref=…, ?utm_source=…) doesn't change it.
+  const { pathname } = new URL(request.url, "http://localhost");
+  if (pathname !== "/") {
     response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     response.end("Not found");
     return;
