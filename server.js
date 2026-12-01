@@ -16,7 +16,16 @@ const server = createServer(async (request, response) => {
   }
 
   await wait(HOME_PAGE_DELAY_SECONDS);
-  const page = await readFile(new URL("./index.html", import.meta.url));
+  let page;
+  try {
+    page = await readFile(new URL("./index.html", import.meta.url));
+  } catch (error) {
+    // A missing or unreadable page answers 500; the server keeps running.
+    console.error(`Can't read index.html: ${error.message}`);
+    response.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+    response.end("Server error");
+    return;
+  }
   response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
   response.end(page);
 });
