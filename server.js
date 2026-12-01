@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 
@@ -17,7 +18,15 @@ const server = createServer(async (request, response) => {
 
   await wait(HOME_PAGE_DELAY_SECONDS);
   const page = await readFile(new URL("./index.html", import.meta.url));
-  response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+  // The browser keeps the page and asks again each visit; an unchanged page answers 304, empty.
+  const etag = `"${createHash("sha1").update(page).digest("base64url")}"`;
+  const caching = { "Cache-Control": "no-cache", ETag: etag };
+  if (request.headers["if-none-match"] === etag) {
+    response.writeHead(304, caching);
+    response.end();
+    return;
+  }
+  response.writeHead(200, { "Content-Type": "text/html; charset=utf-8", ...caching });
   response.end(page);
 });
 
