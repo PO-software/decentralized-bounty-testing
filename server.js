@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 const PORT = Number(process.env.PORT ?? 3000);
 
 // Seconds the server waits before sending the home page.
-const HOME_PAGE_DELAY_SECONDS = 8;
+const HOME_PAGE_DELAY_SECONDS = 4;
 
 const wait = (seconds) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
 
